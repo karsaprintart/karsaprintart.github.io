@@ -5,7 +5,7 @@
     const CONFIG = {
         supabaseUrl: 'https://citfcbsciqcbjyplxfef.supabase.co',
         supabaseKey: 'sb_publishable_ab9-Z2v-0mPDO4xDyVS26w_0jv6l7rX',
-        waAdmin: '6285743635062' // Ganti dengan nomor WhatsApp Karsa Print Art (format 628xxx tanpa + atau spasi)
+        waAdmin: '628XXXXXXXXXX' // Ganti dengan nomor WhatsApp Karsa Print Art (format 628xxx tanpa + atau spasi)
     };
 
     const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
@@ -76,47 +76,6 @@
             kertasKalender: Array.from(mapKal, ([code, label]) => ({ code, label }))
         };
         return cacheOpsiCetak;
-    }
-
-    function injectStyles() {
-        if (document.getElementById('karsa-calc-style')) return;
-        const style = document.createElement('style');
-        style.id = 'karsa-calc-style';
-        style.textContent = `
-            .kc-wrap { background: #F8FAFC; border: 1px solid #D9E2EC; border-radius: 10px; padding: 16px; margin-top: 14px; }
-            .kc-title { font-weight: 700; color: #1B365D; font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
-            .kc-tabs { display: flex; gap: 6px; margin-bottom: 14px; border-bottom: 1px solid #D9E2EC; padding-bottom: 8px; }
-            .kc-tab { flex: 1; padding: 8px 10px; border: 1px solid #D9E2EC; border-radius: 6px; background: #fff; color: #1B365D; font-weight: 600; font-size: 13px; cursor: pointer; }
-            .kc-tab.active { background: #1B365D; color: #fff; border-color: #1B365D; }
-            .kc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-            @media (max-width: 575px) { .kc-grid { grid-template-columns: 1fr; } }
-            .kc-field { display: flex; flex-direction: column; gap: 4px; }
-            .kc-field.full { grid-column: 1 / -1; }
-            .kc-field label { font-size: 12px; font-weight: 600; color: #1E293B; margin: 0; }
-            .kc-field select, .kc-field input {
-                width: 100%; height: 38px; padding: 6px 10px; border: 1px solid #CBD5E1;
-                border-radius: 6px; font-size: 13px; background: #fff; color: #1E293B;
-            }
-            .kc-hint { font-size: 12px; color: #475569; background: #EBF1F8; padding: 8px 10px; border-radius: 6px; border-left: 3px solid #195EBF; }
-            .kc-btn {
-                margin-top: 12px; width: 100%; height: 42px; border: none; border-radius: 21px;
-                background: #1B365D; color: #fff; font-weight: 600; font-size: 13px;
-                text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
-            }
-            .kc-btn:hover { background: #195EBF; }
-            .kc-res { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fff; border: 1px solid #CBD5E1; display: none; }
-            .kc-res.show { display: block; }
-            .kc-res.warn { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
-            .kc-total { font-size: 20px; font-weight: 800; color: #1B365D; margin: 2px 0; }
-            .kc-unit { font-size: 12px; color: #64748B; }
-            .kc-wa {
-                display: flex; align-items: center; justify-content: center; gap: 6px;
-                margin-top: 10px; width: 100%; height: 40px; border-radius: 20px;
-                background: #F4A905; color: #1B365D !important; font-weight: 700; font-size: 13px; text-decoration: none !important;
-            }
-            .kc-wa:hover { background: #FCD14F; }
-        `;
-        document.head.appendChild(style);
     }
 
     function buildWaUrl(text) {
@@ -513,7 +472,6 @@
         db,
         buildWaUrl,
         async render(containerId, options = {}) {
-            injectStyles();
             const container = document.getElementById(containerId);
             if (!container) return;
 

@@ -1,0 +1,228 @@
+/* ==========================================================================
+   Karsa Print Art — Stylesheet Kalkulator Harga
+   Simpan file ini di dalam folder: css/karsa-calculator.css
+   ========================================================================== */
+
+:root {
+    --kc-navy: #1B365D;
+    --kc-blue-mid: #1E4D8F;
+    --kc-blue-bright: #195EBF;
+    --kc-gold: #F4A905;
+    --kc-gold-light: #FCD14F;
+    --kc-bg-card: #F8FAFC;
+    --kc-border: #D9E2EC;
+    --kc-input-border: #CBD5E1;
+    --kc-text-dark: #1E293B;
+    --kc-text-muted: #64748B;
+}
+
+/* Pastikan ukuran padding & border tidak membuat input melebar keluar kolom */
+.kc-wrap,
+.kc-wrap *,
+.kc-wrap *::before,
+.kc-wrap *::after {
+    box-sizing: border-box;
+}
+
+/* Wadah utama kalkulator */
+.kc-wrap {
+    background: var(--kc-bg-card);
+    border: 1px solid var(--kc-border);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 14px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.kc-title {
+    font-weight: 700;
+    color: var(--kc-navy);
+    font-size: 15px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* Navigasi Tab (untuk halaman kalkulator.html) */
+.kc-tabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--kc-border);
+    padding-bottom: 8px;
+}
+
+.kc-tab {
+    flex: 1;
+    padding: 8px 10px;
+    border: 1px solid var(--kc-border);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--kc-navy);
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.kc-tab:hover {
+    border-color: var(--kc-blue-bright);
+}
+
+.kc-tab.active {
+    background: var(--kc-navy);
+    color: #FFFFFF;
+    border-color: var(--kc-navy);
+}
+
+/* Tata letak 2 kolom sejajar */
+.kc-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    width: 100%;
+}
+
+@media (max-width: 575px) {
+    .kc-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+.kc-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    width: 100%;
+}
+
+.kc-field.full {
+    grid-column: 1 / -1;
+}
+
+.kc-field label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--kc-text-dark);
+    margin: 0;
+}
+
+/* Input & Dropdown seragam lebar dan tingginya */
+.kc-field select,
+.kc-field input {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    height: 38px;
+    padding: 6px 10px;
+    margin: 0;
+    border: 1px solid var(--kc-input-border);
+    border-radius: 6px;
+    font-size: 13px;
+    font-family: inherit;
+    background: #FFFFFF;
+    color: var(--kc-text-dark);
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.kc-field select:focus,
+.kc-field input:focus {
+    outline: none;
+    border-color: var(--kc-blue-bright);
+    box-shadow: 0 0 0 3px rgba(25, 94, 191, 0.12);
+}
+
+.kc-field select:disabled {
+    background: #E2E8F0;
+    color: var(--kc-text-muted);
+    cursor: not-allowed;
+}
+
+/* Kotak info aturan order & estimasi produksi */
+.kc-hint {
+    font-size: 12px;
+    color: #475569;
+    background: #EBF1F8;
+    padding: 8px 10px;
+    border-radius: 6px;
+    border-left: 3px solid var(--kc-blue-bright);
+}
+
+/* Tombol Hitung */
+.kc-btn {
+    margin-top: 12px;
+    width: 100%;
+    height: 42px;
+    border: none;
+    border-radius: 21px;
+    background: var(--kc-navy);
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.kc-btn:hover {
+    background: var(--kc-blue-bright);
+}
+
+/* Kotak Hasil Estimasi Harga */
+.kc-res {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid var(--kc-input-border);
+    display: none;
+}
+
+.kc-res.show {
+    display: block;
+}
+
+.kc-res.warn {
+    background: #FFFBEB;
+    border-color: #FCD34D;
+    color: #92400E;
+}
+
+.kc-total {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--kc-navy);
+    margin: 2px 0;
+}
+
+.kc-unit {
+    font-size: 12px;
+    color: var(--kc-text-muted);
+}
+
+/* Tombol WhatsApp di dalam hasil kalkulator (untuk halaman kalkulator.html) */
+.kc-wa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+    width: 100%;
+    height: 40px;
+    border-radius: 20px;
+    background: var(--kc-gold);
+    color: var(--kc-navy) !important;
+    font-weight: 700;
+    font-size: 13px;
+    text-decoration: none !important;
+    transition: background-color 0.2s;
+}
+
+.kc-wa:hover {
+    background: var(--kc-gold-light);
+}
