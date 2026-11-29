@@ -178,16 +178,18 @@
 
 
     /*==================================================================
-    [ Karsa Print Art - Koneksi Supabase, Filter & Pencarian ]*/
-    const supabaseUrl = 'https://citfcbsciqcbjyplxfef.supabase.co';
-    const supabaseKey = 'sb_publishable_ab9-Z2v-0mPDO4xDyVS26w_0jv6l7rX';
-    const db = window.supabase.createClient(supabaseUrl, supabaseKey);
+    [ Karsa Print Art - Koneksi Supabase, Filter, Pencarian & Kalkulator ]*/
+    const db = window.KarsaCalc
+        ? window.KarsaCalc.db
+        : window.supabase.createClient(
+            'https://citfcbsciqcbjyplxfef.supabase.co',
+            'sb_publishable_ab9-Z2v-0mPDO4xDyVS26w_0jv6l7rX'
+        );
 
     let semuaProduk = [];
     let kategoriAktif = '*';
     let kataKunciCari = '';
 
-    // Fungsi menyaring dan mencetak kartu block2 ke #katalog-container
     function renderKatalog() {
         const container = document.getElementById('katalog-container');
         if (!container) return;
@@ -219,6 +221,8 @@
         hasilFilter.forEach((item) => {
             const hargaFormat = Number(item.harga_mulai).toLocaleString('id-ID');
             const gambar = item.gambar_url || 'images/product-01.jpg';
+            const punyaKalkulator = item.tipe_kalkulator && item.tipe_kalkulator !== 'MANUAL_WA';
+            const labelTombol = punyaKalkulator ? 'Hitung & Detail' : 'Quick View';
 
             container.innerHTML += `
                 <div class="col-sm-6 col-md-4 col-lg-3 p-b-35">
@@ -226,7 +230,7 @@
                         <div class="block2-pic hov-img0">
                             <img src="${gambar}" alt="${item.nama_produk}">
                             <a href="#" class="block2-btn flex-c-m stext-103 cl2 size-102 bg0 bor2 hov-btn1 p-lr-15 trans-04 js-detail-karsa" data-id="${item.id}">
-                                Quick View
+                                ${labelTombol}
                             </a>
                         </div>
 
@@ -252,9 +256,10 @@
         });
     }
 
-    // Ambil data awal dari tabel katalog_layanan
     async function muatKatalog() {
         const container = document.getElementById('katalog-container');
+        if (!container) return;
+
         const { data, error } = await db
             .from('katalog_layanan')
             .select('*')
@@ -283,9 +288,9 @@
     });
 
     // 2. Klik 3 Banner di atas untuk lompat dan menyaring kategori
-    $('.js-banner-filter').on('click', function(e){
+    $('.js-banner-filter').on('click', function (e) {
         e.preventDefault();
-        
+
         var filterValue = $(this).attr('data-target');
         var newTitle = $(this).attr('data-title');
 
@@ -293,7 +298,7 @@
         $('#judul-katalog').text(newTitle);
 
         $('.filter-tope-group button').removeClass('how-active1');
-        $('.filter-tope-group button[data-filter="'+filterValue+'"]').addClass('how-active1');
+        $('.filter-tope-group button[data-filter="' + filterValue + '"]').addClass('how-active1');
 
         renderKatalog();
 
@@ -308,7 +313,7 @@
         renderKatalog();
     });
 
-    // 4. Buka Pop-up Quick View sesuai produk yang diklik
+    // 4. Buka Pop-up Quick View + Kalkulator Produk di sebelah foto
     $(document).on('click', '.js-detail-karsa', function (e) {
         e.preventDefault();
         const idProduk = $(this).data('id');
@@ -321,12 +326,10 @@
         $('.js-modal1 .js-name-detail').text(produk.nama_produk);
         $('.js-modal1 .mtext-106').text('Mulai Rp ' + hargaFormat);
         $('.js-modal1 .stext-102').text(produk.deskripsi || 'Konsultasikan kebutuhan visual Anda bersama Karsa Print Art.');
-        
-        // Set gambar utama & tombol zoom
+
         $('#modal-gambar').attr('src', gambarUtama).attr('alt', produk.nama_produk);
         $('#modal-zoom').attr('href', gambarUtama);
 
-        // Bersihkan dan buat thumbnail otomatis jika kolom galeri_url terisi
         const thumbContainer = $('#modal-thumbnails');
         thumbContainer.empty();
 
@@ -349,9 +352,29 @@
             }
         }
 
-        // Isi pesan WhatsApp otomatis
-        const pesanWA = encodeURIComponent(`Halo Karsa Print Art, saya tertarik dengan layanan *${produk.nama_produk}* (Mulai Rp ${hargaFormat}). Boleh diskusi lebih lanjut?`);
-        $('#btn-wa-modal').attr('href', `https://wa.me/628XXXXXXXXXX?text=${pesanWA}`);
+        const pesanDefaultWA = `Halo Karsa Print Art, saya tertarik dengan layanan *${produk.nama_produk}* (Mulai Rp ${hargaFormat}). Boleh diskusi lebih lanjut?`;
+        const waBtn = $('#btn-wa-modal');
+        waBtn.html('<i class="fa fa-whatsapp m-r-8 fs-18"></i> Diskusi via WhatsApp');
+        waBtn.attr(
+            'href',
+            window.KarsaCalc
+                ? window.KarsaCalc.buildWaUrl(pesanDefaultWA)
+                : `https://wa.me/628XXXXXXXXXX?text=${encodeURIComponent(pesanDefaultWA)}`
+        );
+
+        // Pasang kalkulator khusus produk ini tepat di sebelah foto
+        if (window.KarsaCalc) {
+            window.KarsaCalc.render('modal-calculator-box', {
+                mode: produk.tipe_kalkulator || 'MANUAL_WA',
+                filterMerchKategori: produk.filter_merch_kategori || '',
+                kodeVarianDefault: produk.kode_varian_default || '',
+                hideInternalWa: true,
+                onCalculated: function (waTextBaru) {
+                    waBtn.html('<i class="fa fa-whatsapp m-r-8 fs-18"></i> Pesan Hasil Hitungan via WA');
+                    waBtn.attr('href', window.KarsaCalc.buildWaUrl(waTextBaru));
+                }
+            });
+        }
 
         $('.js-modal1').addClass('show-modal1');
     });
@@ -366,8 +389,6 @@
         $(this).css('border', '2px solid #195EBF');
     });
 
-    
-    // Jalankan saat halaman selesai dimuat
     muatKatalog();
 
 })(jQuery);
