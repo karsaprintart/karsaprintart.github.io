@@ -5,7 +5,7 @@
     const CONFIG = {
         supabaseUrl: 'https://citfcbsciqcbjyplxfef.supabase.co',
         supabaseKey: 'sb_publishable_ab9-Z2v-0mPDO4xDyVS26w_0jv6l7rX',
-        waAdmin: '628XXXXXXXXXX' // Ganti dengan nomor WhatsApp Karsa Print Art (format 628xxx tanpa + atau spasi)
+        waAdmin: '6285743635062' // Ganti dengan nomor WhatsApp Karsa Print Art (format 628xxx tanpa + atau spasi)
     };
 
     const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
