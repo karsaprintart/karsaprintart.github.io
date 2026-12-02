@@ -28,13 +28,14 @@
 
     const DEFAULT_KERTAS_KALENDER = [
         { code: 'AP120', label: 'Art Paper 120 gsm' },
-        { code: 'AP150', label: 'Art Paper 150 gsm (Standar Kalender)' },
+        { code: 'AP150', label: 'Art Paper 150 gsm (Standar Isi)' },
         { code: 'MP150', label: 'Matte Paper 150 gsm' },
         { code: 'AC210', label: 'Art Carton 210 gsm' },
         { code: 'AC230', label: 'Art Carton 230 gsm' },
-        { code: 'AC260', label: 'Art Carton 260 gsm (Tebal)' },
+        { code: 'AC260', label: 'Art Carton 260 gsm (Tebal / Cover)' },
         { code: 'IV210', label: 'Ivory 210 gsm' },
         { code: 'IV230', label: 'Ivory 230 gsm' },
+        { code: 'IV260', label: 'Ivory 260 gsm (Tebal / Cover)' },
         { code: 'HVS100', label: 'HVS 100 gsm' }
     ];
 
@@ -255,7 +256,12 @@
     // === FORM KALENDER ===
     async function mountKalenderForm(root, opts) {
         const opsi = await loadOpsiCetak();
-        const kertasOptions = opsi.kertasKalender.map(k => `<option value="${k.code}">${k.label}</option>`).join('');
+        const kertasIsiOptions = opsi.kertasKalender.map(k =>
+            `<option value="${k.code}" ${k.code === 'AP150' ? 'selected' : ''}>${k.label}</option>`
+        ).join('');
+        const kertasCoverOptions = opsi.kertasKalender.map(k =>
+            `<option value="${k.code}" ${k.code === 'AC260' ? 'selected' : ''}>${k.label}</option>`
+        ).join('');
 
         root.innerHTML = `
             <div class="kc-grid">
@@ -284,16 +290,16 @@
                 <div class="kc-field">
                     <label>Jumlah Lembar Isi</label>
                     <select class="kc-k-lbr">
-                        <option value="7">7 Lembar (6 Isi + 1 Cover)</option>
-                        <option value="13">13 Lembar (12 Isi + 1 Cover)</option>
-                        <option value="6">6 Lembar (2 Bulanan)</option>
-                        <option value="12">12 Lembar (1 Bulanan)</option>
+                        <option value="6">6 Lembar Isi (2 Bulanan)</option>
+                        <option value="12">12 Lembar Isi (1 Bulanan)</option>
+                        <option value="7">7 Lembar (Semua Bahan Sama)</option>
+                        <option value="13">13 Lembar (Semua Bahan Sama)</option>
                         <option value="1">1 Lembar (Poster Kalender)</option>
                     </select>
                 </div>
                 <div class="kc-field">
                     <label>Kertas Isi</label>
-                    <select class="kc-k-bhn">${kertasOptions}</select>
+                    <select class="kc-k-bhn">${kertasIsiOptions}</select>
                 </div>
                 <div class="kc-field">
                     <label>Sisi Cetak Isi</label>
@@ -310,12 +316,30 @@
                         <option value="DOFF THERMAL">Doff Thermal</option>
                     </select>
                 </div>
-                <div class="kc-field kc-k-wrap-dud">
-                    <label>Laminasi Dudukan</label>
-                    <select class="kc-k-dud">
+                <div class="kc-field">
+                    <label>Cover Kalender</label>
+                    <select class="kc-k-pakai-cov">
+                        <option value="YA">Pakai Cover Terpisah</option>
+                        <option value="TIDAK">Tanpa Cover Terpisah</option>
+                    </select>
+                </div>
+                <div class="kc-field kc-k-cov-field">
+                    <label>Kertas Cover</label>
+                    <select class="kc-k-bhn-cov">${kertasCoverOptions}</select>
+                </div>
+                <div class="kc-field kc-k-cov-field">
+                    <label>Sisi Cetak Cover</label>
+                    <select class="kc-k-sisi-cov">
+                        <option value="1 SISI">1 Sisi (Depan Saja)</option>
+                        <option value="2 SISI">2 Sisi (Bolak-Balik)</option>
+                    </select>
+                </div>
+                <div class="kc-field kc-k-cov-field">
+                    <label>Laminasi Cover</label>
+                    <select class="kc-k-lam-cov">
+                        <option value="TIDAK ADA">Tanpa Laminasi</option>
                         <option value="DOFF THERMAL">Doff Thermal</option>
                         <option value="GLOSSY THERMAL">Glossy Thermal</option>
-                        <option value="TIDAK ADA">Tanpa Laminasi</option>
                     </select>
                 </div>
                 <div class="kc-field kc-k-wrap-fin" style="display:none;">
@@ -332,15 +356,26 @@
 
         const tipeSel = root.querySelector('.kc-k-tipe');
         const sisiSel = root.querySelector('.kc-k-sisi');
+        const pakaiCovSel = root.querySelector('.kc-k-pakai-cov');
+        const covFields = root.querySelectorAll('.kc-k-cov-field');
         const resEl = root.querySelector('.kc-k-res');
+
+        function syncCoverFields() {
+            const pakai = pakaiCovSel.value === 'YA';
+            covFields.forEach(el => {
+                el.style.display = pakai ? 'flex' : 'none';
+            });
+        }
 
         tipeSel.addEventListener('change', () => {
             const isDinding = tipeSel.value === 'KALENDER DINDING';
             sisiSel.value = isDinding ? '1 SISI' : '2 SISI';
             sisiSel.disabled = isDinding;
-            root.querySelector('.kc-k-wrap-dud').style.display = isDinding ? 'none' : 'flex';
             root.querySelector('.kc-k-wrap-fin').style.display = isDinding ? 'flex' : 'none';
         });
+
+        pakaiCovSel.addEventListener('change', syncCoverFields);
+        syncCoverFields();
 
         root.querySelector('.kc-k-calc').addEventListener('click', async () => {
             const tipe = tipeSel.value;
@@ -349,6 +384,12 @@
             const lembar = parseInt(root.querySelector('.kc-k-lbr').value, 10);
             const bahan = root.querySelector('.kc-k-bhn').value;
             const sisi = sisiSel.value;
+            const lamIsi = root.querySelector('.kc-k-lam').value;
+
+            const pakaiCover = pakaiCovSel.value;
+            const bahanCover = root.querySelector('.kc-k-bhn-cov').value;
+            const sisiCover = root.querySelector('.kc-k-sisi-cov').value;
+            const lamCover = root.querySelector('.kc-k-lam-cov').value;
 
             const { data, error } = await db.rpc('hitung_harga_kalender', {
                 p_tipe_kalender: tipe,
@@ -357,13 +398,13 @@
                 p_jml_lembar_isi: lembar,
                 p_bahan_isi: bahan,
                 p_sisi_isi: sisi,
-                p_laminasi_isi: root.querySelector('.kc-k-lam').value,
-                p_pakai_cover: 'TIDAK',
-                p_bahan_cover: 'IV230',
-                p_sisi_cover: '1 SISI',
-                p_laminasi_cov: 'TIDAK ADA',
+                p_laminasi_isi: lamIsi,
+                p_pakai_cover: pakaiCover,
+                p_bahan_cover: bahanCover,
+                p_sisi_cover: sisiCover,
+                p_laminasi_cov: lamCover,
                 p_finishing_dinding: root.querySelector('.kc-k-fin').value,
-                p_laminasi_dudukan: root.querySelector('.kc-k-dud').value
+                p_laminasi_dudukan: 'DOFF THERMAL' // Standar dudukan dikunci (board + pelapis IV260 + laminasi)
             });
 
             if (error || !data || data.status !== 'OK') {
@@ -371,13 +412,21 @@
                 return;
             }
 
-            const waText = `Halo Karsa Print Art, saya ingin memesan Kalender:\n• Tipe: ${tipe}\n• Ukuran: ${ukuran}\n• Jumlah: ${qty} pcs (${lembar} lembar, ${bahan}, ${sisi})\n• Estimasi Total: ${rp(data.harga_jual_total)} (${rp(data.harga_jual_satuan)}/pcs)`;
+            const infoCoverWa = pakaiCover === 'YA'
+                ? `\n• Cover: ${bahanCover} (${sisiCover}, Laminasi: ${lamCover})`
+                : `\n• Cover: Tanpa Cover Terpisah`;
+
+            const infoCoverNote = pakaiCover === 'YA'
+                ? ` • Cover: ${bahanCover} (${sisiCover})`
+                : '';
+
+            const waText = `Halo Karsa Print Art, saya ingin memesan Kalender:\n• Tipe: ${tipe}\n• Ukuran: ${ukuran}\n• Jumlah: ${qty} pcs\n• Isi: ${lembar} lembar (${bahan}, ${sisi}, Laminasi: ${lamIsi})${infoCoverWa}\n• Estimasi Total: ${rp(data.harga_jual_total)} (${rp(data.harga_jual_satuan)}/pcs)`;
             renderResultBox(resEl, {
                 isWarn: false,
                 title: `${tipe} (${qty} pcs)`,
                 total: data.harga_jual_total,
                 unit: data.harga_jual_satuan,
-                note: `${ukuran} • ${lembar} lembar • ${bahan}`,
+                note: `${ukuran} • Isi: ${lembar} lbr ${bahan}${infoCoverNote}`,
                 waText,
                 hideInternalWa: opts.hideInternalWa
             });
