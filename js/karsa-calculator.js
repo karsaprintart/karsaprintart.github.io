@@ -11,33 +11,65 @@
     const db = window.supabase.createClient(CONFIG.supabaseUrl, CONFIG.supabaseKey);
     const rp = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
 
-    // Daftar kertas lengkap sebagai cadangan & pelengkap dari tabel master
-    const DEFAULT_KERTAS_BUKU = [
-        { code: 'BOOKPAPER57', label: 'Bookpaper 57.5 gsm (Ringan Novel)' },
-        { code: 'BOOKPAPER72', label: 'Bookpaper 72 gsm (Standar Novel)' },
-        { code: 'HVS70', label: 'HVS 70 gsm' },
-        { code: 'HVS80', label: 'HVS 80 gsm (Modul / Buku Ajar)' },
-        { code: 'HVS100', label: 'HVS 100 gsm (Tebal)' },
-        { code: 'AP120', label: 'Art Paper 120 gsm (Majalah / Katalog)' },
-        { code: 'AP150', label: 'Art Paper 150 gsm (Full Color Premium)' },
-        { code: 'MP120', label: 'Matte Paper 120 gsm' },
-        { code: 'MP150', label: 'Matte Paper 150 gsm' },
-        { code: 'AC210', label: 'Art Carton 210 gsm' },
-        { code: 'AC230', label: 'Art Carton 230 gsm' }
+    // Katalog kertas isi buku aktif V5.2 (tanpa BWS)
+    const KERTAS_ISI_BUKU_V52 = [
+        { code: 'BP50', label: 'Bookpaper 50 gsm (Khusus Hitam Putih)', bwOnly: true, fcOnly: false },
+        { code: 'BP70', label: 'Bookpaper 70 gsm (Standar Novel)', bwOnly: false, fcOnly: false },
+        { code: 'BP90', label: 'Bookpaper 90 gsm (Novel Premium)', bwOnly: false, fcOnly: false },
+        { code: 'HVS70', label: 'HVS 70 gsm (Standar Buku / LKS)', bwOnly: false, fcOnly: false },
+        { code: 'HVS80', label: 'HVS 80 gsm (Modul / Buku Ajar)', bwOnly: false, fcOnly: false },
+        { code: 'HVS100', label: 'HVS 100 gsm (Tebal / Workbook)', bwOnly: false, fcOnly: false },
+        { code: 'AP100', label: 'Art Paper 100 gsm (Full Color)', bwOnly: false, fcOnly: true },
+        { code: 'MP100', label: 'Matte Paper 100 gsm (Full Color)', bwOnly: false, fcOnly: true },
+        { code: 'AP120', label: 'Art Paper 120 gsm (Majalah / Katalog)', bwOnly: false, fcOnly: true },
+        { code: 'MP120', label: 'Matte Paper 120 gsm (Majalah Doff)', bwOnly: false, fcOnly: true },
+        { code: 'AP150', label: 'Art Paper 150 gsm (Full Color Premium)', bwOnly: false, fcOnly: true },
+        { code: 'MP150', label: 'Matte Paper 150 gsm (Full Color Doff)', bwOnly: false, fcOnly: true }
+    ];
+
+    // Katalog kertas cover buku aktif V5.2 (Softcover)
+    const KERTAS_COVER_BUKU_V52 = [
+        { code: 'IV230', label: 'Ivory 230 gsm (Standar Softcover)' },
+        { code: 'IV190', label: 'Ivory 190 gsm' },
+        { code: 'IV210', label: 'Ivory 210 gsm' },
+        { code: 'IV260', label: 'Ivory 260 gsm (Tebal)' },
+        { code: 'IV310', label: 'Ivory 310 gsm (Ekstra Tebal)' },
+        { code: 'AP150', label: 'Art Paper 150 gsm (Majalah / Booklet)' },
+        { code: 'MP150', label: 'Matte Paper 150 gsm (Booklet Doff)' },
+        { code: 'ASTER', label: 'Kertas Fancy Aster 230 gsm' },
+        { code: 'LINEN', label: 'Kertas Fancy Linen 230 gsm' },
+        { code: 'CONCORD TIPIS 160', label: 'Concord Tipis 160 gsm' },
+        { code: 'CONCORD TEBAL 220', label: 'Concord Tebal 220 gsm' },
+        { code: 'HVS100', label: 'HVS 100 gsm (Self-Cover)' },
+        { code: 'HVS80', label: 'HVS 80 gsm (Self-Cover)' }
     ];
 
     const DEFAULT_KERTAS_KALENDER = [
         { code: 'AP120', label: 'Art Paper 120 gsm' },
         { code: 'AP150', label: 'Art Paper 150 gsm (Standar Isi)' },
         { code: 'MP150', label: 'Matte Paper 150 gsm' },
-        { code: 'AC210', label: 'Art Carton 210 gsm' },
-        { code: 'AC230', label: 'Art Carton 230 gsm' },
-        { code: 'AC260', label: 'Art Carton 260 gsm (Tebal / Cover)' },
         { code: 'IV210', label: 'Ivory 210 gsm' },
         { code: 'IV230', label: 'Ivory 230 gsm' },
         { code: 'IV260', label: 'Ivory 260 gsm (Tebal / Cover)' },
         { code: 'HVS100', label: 'HVS 100 gsm' }
     ];
+
+    const LABEL_UKURAN_BUKU = {
+        'A6': 'A6 (10,5 x 14,8 cm)',
+        '10 X 21': '10 x 21 cm (Buku Saku / DL)',
+        'A5': 'A5 (14,8 x 21 cm)',
+        'B5 ISO': 'B5 ISO (17,6 x 25 cm)',
+        'B5 JIS': 'B5 JIS (18,2 x 25,7 cm)',
+        'A4': 'A4 (21 x 29,7 cm)',
+        'A3': 'A3 (29,7 x 42 cm)'
+    };
+
+    const LABEL_JILID_BUKU = {
+        'PERFECT BINDING': 'Perfect Binding (Lem Punggung)',
+        'JAHIT BENANG': 'Jahit Benang + Lem Punggung',
+        'SPIRAL': 'Spiral Kawat (Wire-O)',
+        'STAPLES TENGAH': 'Jilid Kawat / Staples Tengah'
+    };
 
     let cacheMerch = null;
     let cacheOpsiCetak = null;
@@ -59,21 +91,21 @@
         const { data, error } = await db.rpc('get_opsi_cetak');
         const rows = (!error && Array.isArray(data)) ? data : [];
 
-        const mapBuku = new Map(DEFAULT_KERTAS_BUKU.map(i => [i.code, i.label]));
         const mapKal = new Map(DEFAULT_KERTAS_KALENDER.map(i => [i.code, i.label]));
 
         rows.forEach((r) => {
             const kode = (r.kode_bahan || r.kode_item || r.bahan || '').toString().trim().toUpperCase();
             const nama = (r.nama_bahan || r.nama_item || r.deskripsi || kode).toString().trim();
             const kat = (r.kategori || r.produk_kategori || '').toString().toUpperCase();
-            if (kode && (kat.includes('KERTAS') || kat.includes('BAHAN') || /^(BP|BOOK|HVS|AP|MP|AC|IV)/.test(kode))) {
-                if (!mapBuku.has(kode)) mapBuku.set(kode, `${nama} (${kode})`);
+            // Pastikan BWS (dihapus di V5.2) tidak ikut dimuat
+            if (kode && !kode.includes('BWS') && (kat.includes('KERTAS') || kat.includes('BAHAN') || /^(BP|HVS|AP|MP|IV)/.test(kode))) {
                 if (!mapKal.has(kode)) mapKal.set(kode, `${nama} (${kode})`);
             }
         });
 
         cacheOpsiCetak = {
-            kertasBuku: Array.from(mapBuku, ([code, label]) => ({ code, label })),
+            kertasIsiBuku: KERTAS_ISI_BUKU_V52,
+            kertasCoverBuku: KERTAS_COVER_BUKU_V52,
             kertasKalender: Array.from(mapKal, ([code, label]) => ({ code, label }))
         };
         return cacheOpsiCetak;
@@ -83,7 +115,7 @@
         return `https://wa.me/${CONFIG.waAdmin}?text=${encodeURIComponent(text)}`;
     }
 
-    function renderResultBox(el, { isWarn, title, total, unit, note, waText, hideInternalWa }) {
+    function renderResultBox(el, { isWarn, title, total, unit, note, waText, waLabel, hideInternalWa }) {
         el.className = 'kc-res show' + (isWarn ? ' warn' : '');
         el.innerHTML = '';
 
@@ -101,7 +133,7 @@
 
             const u = document.createElement('div');
             u.className = 'kc-unit';
-            u.textContent = `Estimasi satuan: ${rp(unit)} / pcs`;
+            u.textContent = `Estimasi satuan: ${rp(unit)} / eks`;
             el.appendChild(u);
         }
 
@@ -109,6 +141,7 @@
             const n = document.createElement('div');
             n.style.fontSize = '12px';
             n.style.marginTop = '6px';
+            n.style.lineHeight = '1.45';
             n.textContent = note;
             el.appendChild(n);
         }
@@ -119,7 +152,7 @@
             a.target = '_blank';
             a.rel = 'noopener';
             a.href = buildWaUrl(waText);
-            a.innerHTML = '<i class="fa fa-whatsapp"></i> Pesan / Konsultasi via WhatsApp';
+            a.innerHTML = `<i class="fa fa-whatsapp"></i> ${waLabel || 'Pesan / Konsultasi via WhatsApp'}`;
             el.appendChild(a);
         }
     }
@@ -260,7 +293,7 @@
             `<option value="${k.code}" ${k.code === 'AP150' ? 'selected' : ''}>${k.label}</option>`
         ).join('');
         const kertasCoverOptions = opsi.kertasKalender.map(k =>
-            `<option value="${k.code}" ${k.code === 'AC260' ? 'selected' : ''}>${k.label}</option>`
+            `<option value="${k.code}" ${k.code === 'IV260' ? 'selected' : ''}>${k.label}</option>`
         ).join('');
 
         root.innerHTML = `
@@ -404,7 +437,7 @@
                 p_sisi_cover: sisiCover,
                 p_laminasi_cov: lamCover,
                 p_finishing_dinding: root.querySelector('.kc-k-fin').value,
-                p_laminasi_dudukan: 'DOFF THERMAL' // Standar dudukan dikunci (board + pelapis IV260 + laminasi)
+                p_laminasi_dudukan: 'DOFF THERMAL'
             });
 
             if (error || !data || data.status !== 'OK') {
@@ -434,21 +467,33 @@
         });
     }
 
-    // === FORM BUKU ===
+    // === FORM BUKU (SESUAI ATURAN HPP V5.2) ===
     async function mountBukuForm(root, opts) {
         const opsi = await loadOpsiCetak();
-        const kertasOptions = opsi.kertasBuku.map(k => `<option value="${k.code}">${k.label}</option>`).join('');
+
+        const ukuranOptions = Object.entries(LABEL_UKURAN_BUKU).map(([code, label]) =>
+            `<option value="${code}" ${code === 'A5' ? 'selected' : ''}>${label}</option>`
+        ).join('');
+
+        const jilidOptions = Object.entries(LABEL_JILID_BUKU).map(([code, label]) =>
+            `<option value="${code}">${label}</option>`
+        ).join('');
+
+        const kertasCoverOptions = opsi.kertasCoverBuku.map(k =>
+            `<option value="${k.code}" ${k.code === 'IV230' ? 'selected' : ''}>${k.label}</option>`
+        ).join('');
 
         root.innerHTML = `
             <div class="kc-grid">
                 <div class="kc-field">
                     <label>Ukuran Buku</label>
-                    <select class="kc-b-uk">
-                        <option value="A5 (14,8 x 21 cm)">A5 (14,8 x 21 cm)</option>
-                        <option value="B5 (17,6 x 25 cm)">B5 (17,6 x 25 cm)</option>
-                        <option value="A4 (21 x 29,7 cm)">A4 (21 x 29,7 cm)</option>
-                        <option value="14 x 20 cm (Novel)">14 x 20 cm (Novel)</option>
-                        <option value="13 x 19 cm (Saku)">13 x 19 cm (Saku)</option>
+                    <select class="kc-b-uk">${ukuranOptions}</select>
+                </div>
+                <div class="kc-field">
+                    <label>Orientasi Buku</label>
+                    <select class="kc-b-orient">
+                        <option value="Portrait" selected>Portrait (Tegak)</option>
+                        <option value="Landscape">Landscape (Mendatar)</option>
                     </select>
                 </div>
                 <div class="kc-field">
@@ -456,58 +501,318 @@
                     <input type="number" class="kc-b-qty" min="1" value="50" />
                 </div>
                 <div class="kc-field">
-                    <label>Halaman Hitam Putih (BW)</label>
-                    <input type="number" class="kc-b-bw" min="0" value="100" />
+                    <label>Total Halaman Isi</label>
+                    <input type="number" class="kc-b-hal" min="1" value="100" />
                 </div>
                 <div class="kc-field">
-                    <label>Halaman Full Color (FC)</label>
-                    <input type="number" class="kc-b-fc" min="0" value="0" />
+                    <label>Warna Cetak Isi</label>
+                    <select class="kc-b-warna">
+                        <option value="HITAM PUTIH" selected>Hitam Putih (BW)</option>
+                        <option value="FULL COLOR">Full Color</option>
+                        <option value="CAMPURAN">Campuran (BW + Full Color) — Konsultasi WA</option>
+                    </select>
                 </div>
                 <div class="kc-field">
-                    <label>Kertas Isi</label>
-                    <select class="kc-b-bhn">${kertasOptions}</select>
+                    <label>Sisi Cetak Isi</label>
+                    <select class="kc-b-sisi">
+                        <option value="2 SISI" selected>2 Sisi (Bolak-Balik)</option>
+                        <option value="1 SISI">1 Sisi</option>
+                    </select>
                 </div>
+                <div class="kc-field full">
+                    <label>Bahan Kertas Isi</label>
+                    <select class="kc-b-bhn"></select>
+                </div>
+
+                <!-- PEMISAHAN JENIS JILID & JENIS COVER (V5.2) -->
                 <div class="kc-field">
                     <label>Jenis Jilid</label>
-                    <select class="kc-b-jld">
-                        <option value="SOFTCOVER LEM PANAS">Softcover Lem Panas</option>
-                        <option value="JILID KAWAT / STAPLES">Jilid Kawat / Staples Tengah</option>
-                        <option value="SPIRAL KAWAT">Spiral Kawat</option>
-                        <option value="JILID JAHIT BENANG">Jilid Jahit Benang</option>
-                        <option value="HARDCOVER">Hardcover</option>
+                    <select class="kc-b-jld">${jilidOptions}</select>
+                </div>
+                <div class="kc-field">
+                    <label>Jenis Cover</label>
+                    <select class="kc-b-cov-type">
+                        <option value="SOFTCOVER" selected>Softcover</option>
+                        <option value="HARDCOVER">Hardcover (Board + Pelapis IV190)</option>
                     </select>
+                </div>
+
+                <!-- SPESIFIKASI COVER DINAMIS -->
+                <div class="kc-field">
+                    <label>Bahan Kertas Cover</label>
+                    <select class="kc-b-bhn-cov">${kertasCoverOptions}</select>
+                </div>
+                <div class="kc-field">
+                    <label>Sisi Cetak Cover</label>
+                    <select class="kc-b-sisi-cov">
+                        <option value="1 SISI" selected>1 Sisi (Depan Saja)</option>
+                        <option value="2 SISI">2 Sisi (Bolak-Balik)</option>
+                    </select>
+                </div>
+                <div class="kc-field">
+                    <label>Laminasi Cover</label>
+                    <select class="kc-b-lam-cov">
+                        <option value="DOFF THERMAL" selected>Doff Thermal</option>
+                        <option value="GLOSSY THERMAL">Glossy Thermal</option>
+                        <option value="TIDAK ADA">Tanpa Laminasi</option>
+                    </select>
+                </div>
+                <div class="kc-field kc-b-endpaper-wrap" style="display:none;">
+                    <label>Cetak Endpaper (IV190)</label>
+                    <select class="kc-b-endpaper">
+                        <option value="1 SISI" selected>1 Sisi (Bahan IV190)</option>
+                        <option value="2 SISI">2 Sisi (Bahan IV190)</option>
+                        <option value="TIDAK ADA">Tanpa Cetak Endpaper</option>
+                    </select>
+                </div>
+
+                <div class="kc-field full">
+                    <div class="kc-hint kc-b-rule-hint"></div>
                 </div>
             </div>
             <button type="button" class="kc-btn kc-b-calc">Hitung Estimasi Buku</button>
             <div class="kc-res kc-b-res"></div>
         `;
 
+        const ukSel = root.querySelector('.kc-b-uk');
+        const orientSel = root.querySelector('.kc-b-orient');
+        const qtyInp = root.querySelector('.kc-b-qty');
+        const halInp = root.querySelector('.kc-b-hal');
+        const warnaSel = root.querySelector('.kc-b-warna');
+        const sisiIsiSel = root.querySelector('.kc-b-sisi');
+        const bhnIsiSel = root.querySelector('.kc-b-bhn');
+        const jldSel = root.querySelector('.kc-b-jld');
+        const covTypeSel = root.querySelector('.kc-b-cov-type');
+        const bhnCovSel = root.querySelector('.kc-b-bhn-cov');
+        const sisiCovSel = root.querySelector('.kc-b-sisi-cov');
+        const lamCovSel = root.querySelector('.kc-b-lam-cov');
+        const endpaperWrap = root.querySelector('.kc-b-endpaper-wrap');
+        const endpaperSel = root.querySelector('.kc-b-endpaper');
+        const ruleHint = root.querySelector('.kc-b-rule-hint');
+        const calcBtn = root.querySelector('.kc-b-calc');
         const resEl = root.querySelector('.kc-b-res');
-        root.querySelector('.kc-b-calc').addEventListener('click', async () => {
+
+        let lastSoftcoverBahan = 'IV230';
+        let lastSoftcoverSisi = '1 SISI';
+
+        function syncKertasIsiOptions() {
+            const warna = warnaSel.value;
+            const prevVal = bhnIsiSel.value;
+            const list = opsi.kertasIsiBuku.filter(k => {
+                if (warna === 'HITAM PUTIH') return !k.fcOnly;
+                if (warna === 'FULL COLOR') return !k.bwOnly;
+                return true; // CAMPURAN menampilkan semua kertas isi buku
+            });
+
+            bhnIsiSel.innerHTML = list.map(k => `<option value="${k.code}">${k.label}</option>`).join('');
+            if (list.some(k => k.code === prevVal)) {
+                bhnIsiSel.value = prevVal;
+            } else if (list.some(k => k.code === 'HVS70')) {
+                bhnIsiSel.value = 'HVS70';
+            }
+        }
+
+        function buildBukuWaText(spec, hargaData) {
+            const ukuranText = LABEL_UKURAN_BUKU[spec.ukuran] || spec.ukuran;
+            const jilidText = LABEL_JILID_BUKU[spec.jilid] || spec.jilid;
+            const coverSpec = spec.coverType === 'HARDCOVER'
+                ? `Hardcover (Pelapis IV190 2 Sisi, Laminasi: ${spec.lamCover} 1 Sisi, Endpaper: ${spec.endpaper})`
+                : `Softcover (${spec.bahanCover}, ${spec.sisiCover}, Laminasi: ${spec.lamCover})`;
+
+            const lines = [
+                `Halo Karsa Print Art, saya ingin konsultasi / memesan Cetak Buku:`,
+                `• Ukuran & Orientasi: ${ukuranText} — ${spec.orientasi}`,
+                `• Jumlah Cetak: ${spec.qty} eks`,
+                `• Isi Buku: ${spec.totalHalaman} halaman (${spec.warnaIsi}, ${spec.sisiIsi}, Kertas ${spec.bahanIsi})`,
+                `• Jilid & Cover: ${jilidText} — ${coverSpec}`
+            ];
+
+            if (hargaData) {
+                lines.push(`• Estimasi Total: ${rp(hargaData.total)} (${rp(hargaData.satuan)}/eks)`);
+            } else {
+                lines.push(`• Catatan: Halaman isi campuran (BW + Full Color), mohon bantu hitung estimasi terbaik.`);
+            }
+            return lines.join('\n');
+        }
+
+        function getCurrentSpec() {
+            return {
+                ukuran: ukSel.value,
+                orientasi: orientSel.value,
+                qty: parseInt(qtyInp.value, 10) || 1,
+                totalHalaman: parseInt(halInp.value, 10) || 1,
+                warnaIsi: warnaSel.value,
+                sisiIsi: sisiIsiSel.value,
+                bahanIsi: bhnIsiSel.value,
+                jilid: jldSel.value,
+                coverType: covTypeSel.value,
+                bahanCover: bhnCovSel.value,
+                sisiCover: sisiCovSel.value,
+                lamCover: lamCovSel.value,
+                endpaper: endpaperSel.value
+            };
+        }
+
+        function renderCampuranNotice() {
+            const spec = getCurrentSpec();
+            const waText = buildBukuWaText(spec, null);
+            renderResultBox(resEl, {
+                isWarn: true,
+                title: 'Halaman Isi Campuran (Hitam Putih + Full Color)',
+                note: 'Untuk buku dengan komposisi halaman BW dan Full Color campuran, penempatan imposisi & perhitungan harga paling hemat akan dihitung langsung oleh tim Karsa Print Art via WhatsApp.',
+                waText,
+                waLabel: 'Konsultasi Halaman Campuran via WhatsApp',
+                hideInternalWa: opts.hideInternalWa
+            });
+            if (opts.onCalculated) opts.onCalculated(waText);
+        }
+
+        function syncBookRules() {
+            const isStaples = jldSel.value === 'STAPLES TENGAH';
+            if (isStaples) {
+                covTypeSel.value = 'SOFTCOVER';
+                covTypeSel.disabled = true;
+            } else {
+                covTypeSel.disabled = false;
+            }
+
+            const isHardcover = covTypeSel.value === 'HARDCOVER';
+
+            if (isHardcover) {
+                if (!bhnCovSel.disabled) {
+                    lastSoftcoverBahan = bhnCovSel.value;
+                    lastSoftcoverSisi = sisiCovSel.value;
+                }
+                bhnCovSel.value = 'IV190';
+                bhnCovSel.disabled = true;
+                sisiCovSel.value = '2 SISI';
+                sisiCovSel.disabled = true;
+                endpaperWrap.style.display = 'flex';
+            } else {
+                if (bhnCovSel.disabled) {
+                    bhnCovSel.value = lastSoftcoverBahan;
+                    sisiCovSel.value = lastSoftcoverSisi;
+                }
+                bhnCovSel.disabled = false;
+                sisiCovSel.disabled = false;
+                endpaperWrap.style.display = 'none';
+            }
+
+            // Pesan panduan aturan V5.2 dinamis
+            const hints = [];
+            if (isStaples) {
+                hints.push('Jilid Staples Tengah khusus Softcover (min. ongkos jilid Rp 15.000).');
+            }
+            if (isHardcover) {
+                hints.push('Hardcover V5.2: bahan pelapis cover terkunci IV190 (cetak 2 Sisi, laminasi 1 Sisi) + karton board & endpaper IV190.');
+            } else {
+                hints.push('Softcover V5.2: jika bahan & sisi cover sama dengan isi Full Color pada mesin A3+, minimal order Rp 15.000 digabung.');
+            }
+            if (jldSel.value === 'JAHIT BENANG') {
+                hints.push('Jahit Benang dihitung per katern (maks. 600 gsm/katern) + Perfect Binding.');
+            }
+            ruleHint.textContent = hints.join(' ');
+
+            // Mode halaman campuran langsung diarahkan ke konsultasi WA
+            if (warnaSel.value === 'CAMPURAN') {
+                calcBtn.textContent = 'Siapkan Pesan Konsultasi WA';
+                renderCampuranNotice();
+            } else {
+                calcBtn.textContent = 'Hitung Estimasi Buku';
+                resEl.classList.remove('show');
+            }
+        }
+
+        warnaSel.addEventListener('change', () => {
+            syncKertasIsiOptions();
+            syncBookRules();
+        });
+        jldSel.addEventListener('change', syncBookRules);
+        covTypeSel.addEventListener('change', syncBookRules);
+
+        // Perbarui link WA otomatis saat input berubah pada mode CAMPURAN
+        [ukSel, orientSel, qtyInp, halInp, sisiIsiSel, bhnIsiSel, bhnCovSel, sisiCovSel, lamCovSel, endpaperSel].forEach(el => {
+            el.addEventListener('change', () => {
+                if (warnaSel.value === 'CAMPURAN') renderCampuranNotice();
+            });
+        });
+
+        syncKertasIsiOptions();
+        syncBookRules();
+
+        calcBtn.addEventListener('click', async () => {
+            const spec = getCurrentSpec();
+
+            if (spec.warnaIsi === 'CAMPURAN') {
+                renderCampuranNotice();
+                return;
+            }
+
+            if (spec.qty < 1 || spec.totalHalaman < 1) {
+                renderResultBox(resEl, {
+                    isWarn: true,
+                    title: 'Jumlah cetak dan total halaman minimal 1.',
+                    hideInternalWa: opts.hideInternalWa
+                });
+                return;
+            }
+
+            // Validasi imposisi A3 Landscape sesuai Imposisi Cover_DB V5.2
+            if (spec.ukuran === 'A3' && spec.orientasi === 'Landscape' && !(spec.jilid === 'SPIRAL' && spec.coverType === 'HARDCOVER')) {
+                const waA3 = buildBukuWaText(spec, null);
+                renderResultBox(resEl, {
+                    isWarn: true,
+                    title: 'Ukuran A3 Landscape hanya mendukung Hardcover Spiral',
+                    note: 'Pada mesin produksi standar, bentangan cover A3 Landscape hanya muat untuk jilid Hardcover Spiral. Silakan ubah ke Portrait, pilih Hardcover Spiral, atau konsultasikan via WhatsApp.',
+                    waText: waA3,
+                    waLabel: 'Konsultasi Ukuran Custom via WhatsApp',
+                    hideInternalWa: opts.hideInternalWa
+                });
+                if (opts.onCalculated) opts.onCalculated(waA3);
+                return;
+            }
+
             const payload = {
-                p_ukuran_kode: root.querySelector('.kc-b-uk').value,
-                p_qty: parseInt(root.querySelector('.kc-b-qty').value, 10),
-                p_hal_bw: parseInt(root.querySelector('.kc-b-bw').value, 10),
-                p_hal_fc: parseInt(root.querySelector('.kc-b-fc').value, 10),
-                p_bahan_isi: root.querySelector('.kc-b-bhn').value,
-                p_jenis_jilid: root.querySelector('.kc-b-jld').value
+                p_ukuran_kode: spec.ukuran,
+                p_orientasi: spec.orientasi,
+                p_qty: spec.qty,
+                p_total_halaman: spec.totalHalaman,
+                p_warna_isi: spec.warnaIsi,
+                p_bahan_isi: spec.bahanIsi,
+                p_sisi_isi: spec.sisiIsi,
+                p_jenis_jilid: spec.jilid,
+                p_jenis_cover: spec.coverType,
+                p_bahan_cover: spec.coverType === 'HARDCOVER' ? 'IV190' : spec.bahanCover,
+                p_sisi_cover: spec.coverType === 'HARDCOVER' ? '2 SISI' : spec.sisiCover,
+                p_laminasi_cover: spec.lamCover,
+                p_cetak_endpaper: spec.coverType === 'HARDCOVER' ? spec.endpaper : 'TIDAK ADA'
             };
 
             const { data, error } = await db.rpc('hitung_harga_buku', payload);
             if (error || !data || data.status !== 'OK') {
-                renderResultBox(resEl, { isWarn: true, title: data?.pesan || 'Gagal menghitung harga buku.', note: error?.message || '', hideInternalWa: opts.hideInternalWa });
+                renderResultBox(resEl, {
+                    isWarn: true,
+                    title: data?.pesan || 'Gagal menghitung harga buku.',
+                    note: error?.message || '',
+                    hideInternalWa: opts.hideInternalWa
+                });
                 return;
             }
 
             const total = data.harga_jual_total || data.total_harga || 0;
-            const satuan = data.harga_jual_satuan || Math.round(total / payload.p_qty);
-            const waText = `Halo Karsa Print Art, saya ingin memesan Cetak Buku:\n• Ukuran: ${payload.p_ukuran_kode}\n• Jumlah: ${payload.p_qty} eks\n• Isi: ${payload.p_hal_bw} hal BW + ${payload.p_hal_fc} hal FC (${payload.p_bahan_isi})\n• Jilid: ${payload.p_jenis_jilid}\n• Estimasi Total: ${rp(total)} (${rp(satuan)}/eks)`;
+            const satuan = data.harga_jual_satuan || Math.round(total / spec.qty);
+            const waText = buildBukuWaText(spec, { total, satuan });
+
+            const ringkasanCover = spec.coverType === 'HARDCOVER'
+                ? `Hardcover (IV190, Lam ${spec.lamCover}, Endpaper ${spec.endpaper})`
+                : `Softcover (${spec.bahanCover}, ${spec.sisiCover}, Lam ${spec.lamCover})`;
+
             renderResultBox(resEl, {
                 isWarn: false,
-                title: `Cetak Buku ${payload.p_ukuran_kode} (${payload.p_qty} eks)`,
+                title: `Cetak Buku ${spec.ukuran} ${spec.orientasi} (${spec.qty} eks)`,
                 total,
                 unit: satuan,
-                note: `${payload.p_hal_bw} hal BW + ${payload.p_hal_fc} hal FC • ${payload.p_bahan_isi} • ${payload.p_jenis_jilid}`,
+                note: `${spec.totalHalaman} hal (${spec.warnaIsi}, ${spec.bahanIsi}, ${spec.sisiIsi}) • ${LABEL_JILID_BUKU[spec.jilid]} • ${ringkasanCover}`,
                 waText,
                 hideInternalWa: opts.hideInternalWa
             });
