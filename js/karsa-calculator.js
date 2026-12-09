@@ -74,6 +74,20 @@
     let cacheMerch = null;
     let cacheOpsiCetak = null;
 
+    const DEFAULT_BAHAN_STIKER = [
+        { code: 'CROMO', label: 'Stiker Cromo 135 gsm (Glossy Kertas)' },
+        { code: 'CROMO HVS', label: 'Stiker HVS / Cromo Doff 135 gsm (Bisa Ditulisi)' },
+        { code: 'STICKER KRAFT', label: 'Stiker Kraft Cokelat 150 gsm (Vintage / Eco)' },
+        { code: 'VINYL', label: 'Stiker Vinyl Putih 150 gsm (Tahan Air & Sobek)' },
+        { code: 'TRANSPARANT', label: 'Stiker Transparan Bening 150 gsm (Tahan Air)' },
+        { code: 'SILVER BRIGHT', label: 'Stiker Vinyl Silver Bright / Chrome 150 gsm' },
+        { code: 'SILVER MATTE', label: 'Stiker Vinyl Silver Matte 150 gsm' },
+        { code: 'GOLD BRIGHT', label: 'Stiker Vinyl Gold Bright 150 gsm' },
+        { code: 'GOLD MATTE', label: 'Stiker Vinyl Gold Matte 150 gsm' },
+        { code: 'HOLOGRAM', label: 'Stiker Hologram Pelangi 150 gsm' },
+        { code: 'SEGEL/PECAH TELUR', label: 'Stiker Segel / Pecah Telur 120 gsm (Garansi)' }
+    ];
+
     async function loadMerchCatalog() {
         if (cacheMerch) return cacheMerch;
         const { data, error } = await db.rpc('get_katalog_merchandise');
@@ -91,22 +105,29 @@
         const { data, error } = await db.rpc('get_opsi_cetak');
         const rows = (!error && Array.isArray(data)) ? data : [];
 
+        const mapCover = new Map(KERTAS_COVER_BUKU_V52.map(i => [i.code, i.label]));
         const mapKal = new Map(DEFAULT_KERTAS_KALENDER.map(i => [i.code, i.label]));
+        const mapStiker = new Map(DEFAULT_BAHAN_STIKER.map(i => [i.code, i.label]));
+        const stickerCodes = new Set(DEFAULT_BAHAN_STIKER.map(i => i.code));
 
         rows.forEach((r) => {
             const kode = (r.kode_bahan || r.kode_item || r.bahan || '').toString().trim().toUpperCase();
             const nama = (r.nama_bahan || r.nama_item || r.deskripsi || kode).toString().trim();
             const kat = (r.kategori || r.produk_kategori || '').toString().toUpperCase();
-            // Pastikan BWS (dihapus di V5.2) tidak ikut dimuat
-            if (kode && !kode.includes('BWS') && (kat.includes('KERTAS') || kat.includes('BAHAN') || /^(BP|HVS|AP|MP|IV)/.test(kode))) {
+            if (!kode) return;
+
+            if (stickerCodes.has(kode) || kat.includes('STIKER')) {
+                if (!mapStiker.has(kode)) mapStiker.set(kode, `${nama} (${kode})`);
+            } else if (kat.includes('KERTAS') || kat.includes('BAHAN') || /^(BP|BOOK|HVS|AP|MP|AC|IV)/.test(kode)) {
                 if (!mapKal.has(kode)) mapKal.set(kode, `${nama} (${kode})`);
             }
         });
 
         cacheOpsiCetak = {
             kertasIsiBuku: KERTAS_ISI_BUKU_V52,
-            kertasCoverBuku: KERTAS_COVER_BUKU_V52,
-            kertasKalender: Array.from(mapKal, ([code, label]) => ({ code, label }))
+            kertasCoverBuku: Array.from(mapCover, ([code, label]) => ({ code, label })),
+            kertasKalender: Array.from(mapKal, ([code, label]) => ({ code, label })),
+            bahanStiker: Array.from(mapStiker, ([code, label]) => ({ code, label }))
         };
         return cacheOpsiCetak;
     }
@@ -115,7 +136,7 @@
         return `https://wa.me/${CONFIG.waAdmin}?text=${encodeURIComponent(text)}`;
     }
 
-    function renderResultBox(el, { isWarn, title, total, unit, note, waText, waLabel, hideInternalWa }) {
+    function renderResultBox(el, { isWarn, title, total, unit, unitLabel = 'pcs', note, waText, hideInternalWa }) {
         el.className = 'kc-res show' + (isWarn ? ' warn' : '');
         el.innerHTML = '';
 
@@ -133,7 +154,7 @@
 
             const u = document.createElement('div');
             u.className = 'kc-unit';
-            u.textContent = `Estimasi satuan: ${rp(unit)} / eks`;
+            u.textContent = `Estimasi satuan: ${rp(unit)} / ${unitLabel}`;
             el.appendChild(u);
         }
 
@@ -141,7 +162,6 @@
             const n = document.createElement('div');
             n.style.fontSize = '12px';
             n.style.marginTop = '6px';
-            n.style.lineHeight = '1.45';
             n.textContent = note;
             el.appendChild(n);
         }
@@ -152,10 +172,102 @@
             a.target = '_blank';
             a.rel = 'noopener';
             a.href = buildWaUrl(waText);
-            a.innerHTML = `<i class="fa fa-whatsapp"></i> ${waLabel || 'Pesan / Konsultasi via WhatsApp'}`;
+            a.innerHTML = '<i class="fa fa-whatsapp"></i> Pesan / Konsultasi via WhatsApp';
             el.appendChild(a);
         }
     }
+
+
+    // === FORM STIKER A3+ ===
+    async function mountStikerForm(root, opts) {
+        const opsi = await loadOpsiCetak();
+        const bahanOptions = opsi.bahanStiker.map(b =>
+            `<option value="${b.code}" ${b.code === 'VINYL' ? 'selected' : ''}>${b.label}</option>`
+        ).join('');
+
+        root.innerHTML = `
+            <div class="kc-grid">
+                <div class="kc-field full">
+                    <label>Jenis Bahan Stiker (Ukuran A3+)</label>
+                    <select class="kc-s-bhn">${bahanOptions}</select>
+                </div>
+                <div class="kc-field">
+                    <label>Jumlah Lembar A3+</label>
+                    <input type="number" class="kc-s-qty" min="1" value="10" />
+                </div>
+                <div class="kc-field">
+                    <label>Jenis Cutting / Potong</label>
+                    <select class="kc-s-cut">
+                        <option value="HALF CUT">Half Cut / Kiss Cut (Setengah Putus)</option>
+                        <option value="FULL CUT">Full Cut / Die Cut (Putus Sesuai Bentuk)</option>
+                        <option value="POTONG KOTAK">Potong Kotak / Persegi (Guillotine)</option>
+                        <option value="TIDAK ADA">Tanpa Cutting (Lembaran Utuh A3+)</option>
+                    </select>
+                </div>
+                <div class="kc-field">
+                    <label>Laminasi Pelindung (1 Sisi)</label>
+                    <select class="kc-s-lam">
+                        <option value="TIDAK ADA">Tanpa Laminasi</option>
+                        <option value="GLOSSY THERMAL">Glossy Thermal (Mengkilap)</option>
+                        <option value="DOFF THERMAL">Doff Thermal (Matte / Halus)</option>
+                    </select>
+                </div>
+                <div class="kc-field">
+                    <label>Estimasi Isi per Lembar (Opsional)</label>
+                    <input type="number" class="kc-s-pcs" min="0" value="0" placeholder="0 = hitung per lembar" />
+                </div>
+                <div class="kc-field full">
+                    <div class="kc-hint">Area cetak efektif A3+ ±30 × 45 cm (termasuk mark sensor cutting). Minimal order cetak digital Rp 15.000 per jenis bahan.</div>
+                </div>
+            </div>
+            <button type="button" class="kc-btn kc-s-calc">Hitung Estimasi Stiker</button>
+            <div class="kc-res kc-s-res"></div>
+        `;
+
+        const resEl = root.querySelector('.kc-s-res');
+        root.querySelector('.kc-s-calc').addEventListener('click', async () => {
+            const payload = {
+                p_bahan_stiker: root.querySelector('.kc-s-bhn').value,
+                p_qty_lembar: parseInt(root.querySelector('.kc-s-qty').value, 10),
+                p_laminasi: root.querySelector('.kc-s-lam').value,
+                p_jenis_cutting: root.querySelector('.kc-s-cut').value,
+                p_pcs_per_lembar: parseInt(root.querySelector('.kc-s-pcs').value, 10) || 0
+            };
+
+            const { data, error } = await db.rpc('hitung_harga_stiker', payload);
+            if (error || !data || data.status !== 'OK') {
+                renderResultBox(resEl, {
+                    isWarn: true,
+                    title: data?.pesan || 'Gagal menghitung harga stiker.',
+                    note: error?.message || '',
+                    hideInternalWa: opts.hideInternalWa
+                });
+                return;
+            }
+
+            const infoPcsNote = data.total_pcs_jadi > 0
+                ? ` • ±${rp(data.harga_jual_pcs)}/pcs (${data.total_pcs_jadi} pcs)`
+                : '';
+            const infoPcsWa = data.total_pcs_jadi > 0
+                ? `\n• Estimasi Jadi: ${data.total_pcs_jadi} pcs (±${rp(data.harga_jual_pcs)}/pcs)`
+                : '';
+
+            const waText = `Halo Karsa Print Art, saya ingin memesan Cetak Stiker A3+:\n• Bahan: ${data.bahan_stiker}\n• Jumlah: ${data.qty_lembar} lembar A3+\n• Cutting: ${data.jenis_cutting}\n• Laminasi: ${data.laminasi}${infoPcsWa}\n• Estimasi Total: ${rp(data.harga_jual_total)} (${rp(data.harga_jual_lembar)}/lembar)`;
+
+            renderResultBox(resEl, {
+                isWarn: false,
+                title: `Stiker ${data.bahan_stiker} (${data.qty_lembar} lembar A3+)`,
+                total: data.harga_jual_total,
+                unit: data.harga_jual_lembar,
+                unitLabel: 'lembar A3+',
+                note: `Cutting: ${data.jenis_cutting} • Laminasi: ${data.laminasi}${infoPcsNote}`,
+                waText,
+                hideInternalWa: opts.hideInternalWa
+            });
+            if (opts.onCalculated) opts.onCalculated(waText);
+        });
+    }
+
 
     // === FORM MERCHANDISE ===
     async function mountMerchForm(root, opts) {
@@ -840,13 +952,15 @@
 
             if (mode === 'BUKU') return mountBukuForm(body, options);
             if (mode === 'KALENDER') return mountKalenderForm(body, options);
+            if (mode === 'STIKER') return mountStikerForm(body, options);
             if (mode === 'MERCHANDISE') return mountMerchForm(body, options);
 
-            // Mode ALL (3 Tab untuk halaman kalkulator.html)
+            // Mode ALL (4 Tab untuk halaman kalkulator.html)
             container.innerHTML = `
                 <div class="kc-wrap">
                     <div class="kc-tabs">
                         <button type="button" class="kc-tab active" data-t="MERCHANDISE">Merchandise</button>
+                        <button type="button" class="kc-tab" data-t="STIKER">Stiker A3+</button>
                         <button type="button" class="kc-tab" data-t="KALENDER">Kalender</button>
                         <button type="button" class="kc-tab" data-t="BUKU">Buku</button>
                     </div>
@@ -860,6 +974,7 @@
                 tabs.forEach(b => b.classList.toggle('active', b.dataset.t === m));
                 if (m === 'BUKU') await mountBukuForm(tabBody, options);
                 else if (m === 'KALENDER') await mountKalenderForm(tabBody, options);
+                else if (m === 'STIKER') await mountStikerForm(tabBody, options);
                 else await mountMerchForm(tabBody, options);
             }
 
