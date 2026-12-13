@@ -226,3 +226,23 @@
 .kc-wa:hover {
     background: var(--kc-gold-light);
 }
+
+/* === PERBAIKAN TOMBOL HOVER KATALOG (HITUNG & DETAIL) === */
+.block2-pic .block2-btn {
+    width: auto;
+    min-width: 168px;
+    max-width: calc(100% - 24px);
+    height: 40px;
+    padding: 0 20px;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1;
+}
+
+@media (max-width: 575px) {
+    .block2-pic .block2-btn {
+        min-width: 145px;
+        padding: 0 14px;
+        font-size: 13px;
+    }
+}

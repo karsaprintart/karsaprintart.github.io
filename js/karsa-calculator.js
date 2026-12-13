@@ -84,8 +84,7 @@
         { code: 'SILVER MATTE', label: 'Stiker Vinyl Silver Matte 150 gsm' },
         { code: 'GOLD BRIGHT', label: 'Stiker Vinyl Gold Bright 150 gsm' },
         { code: 'GOLD MATTE', label: 'Stiker Vinyl Gold Matte 150 gsm' },
-        { code: 'HOLOGRAM', label: 'Stiker Hologram Pelangi 150 gsm' },
-        { code: 'SEGEL/PECAH TELUR', label: 'Stiker Segel / Pecah Telur 120 gsm (Garansi)' }
+        { code: 'HOLOGRAM', label: 'Stiker Hologram Pelangi 150 gsm' }
     ];
 
     async function loadMerchCatalog() {
@@ -198,9 +197,8 @@
                 <div class="kc-field">
                     <label>Jenis Cutting / Potong</label>
                     <select class="kc-s-cut">
-                        <option value="HALF CUT">Half Cut / Kiss Cut (Setengah Putus)</option>
-                        <option value="FULL CUT">Full Cut / Die Cut (Putus Sesuai Bentuk)</option>
-                        <option value="POTONG KOTAK">Potong Kotak / Persegi (Guillotine)</option>
+                        <option value="CUT_HALF_CUT">Half Cut / Kiss Cut (Setengah Putus)</option>
+                        <option value="CUT_FULL_CUT">Full Cut / Die Cut (Putus Sesuai Bentuk)</option>
                         <option value="TIDAK ADA">Tanpa Cutting (Lembaran Utuh A3+)</option>
                     </select>
                 </div>
