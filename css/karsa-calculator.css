@@ -246,3 +246,8 @@
         font-size: 13px;
     }
 }
+
+/* Lebar penuh untuk nama & harga produk setelah label kategori dihapus */
+.block2-txt .block2-txt-child1 {
+    width: 100%;
+}

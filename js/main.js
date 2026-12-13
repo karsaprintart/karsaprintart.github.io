@@ -198,7 +198,6 @@
         const cariBersih = kataKunciCari.trim().toLowerCase();
 
         const hasilFilter = semuaProduk.filter((item) => {
-            // Pecah kategori berdasarkan koma (contoh: "cetak, desain" -> ["cetak", "desain"])
             const daftarKat = (item.kategori || '')
                 .split(',')
                 .map((k) => k.trim().toLowerCase())
@@ -229,13 +228,6 @@
             const punyaKalkulator = item.tipe_kalkulator && item.tipe_kalkulator !== 'MANUAL_WA';
             const labelTombol = punyaKalkulator ? 'Hitung & Detail' : 'Quick View';
 
-            // Rapikan tampilan label kategori di kartu produk (misal: "CETAK • DESAIN")
-            const labelKategori = (item.kategori || '')
-                .split(',')
-                .map((k) => k.trim())
-                .filter((k) => k !== '')
-                .join(' • ');
-
             container.innerHTML += `
                 <div class="col-sm-6 col-md-4 col-lg-3 p-b-35">
                     <div class="block2">
@@ -253,12 +245,6 @@
                                 </a>
                                 <span class="stext-105 cl3">
                                     Mulai Rp ${hargaFormat}
-                                </span>
-                            </div>
-
-                            <div class="block2-txt-child2 flex-r p-t-3">
-                                <span class="stext-109 cl6" style="text-transform: uppercase;">
-                                    ${labelKategori}
                                 </span>
                             </div>
                         </div>
